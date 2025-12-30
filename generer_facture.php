@@ -1,141 +1,100 @@
 <?php
-// generer_facture.php
-// Page de génération et d'enregistrement d'une facture pour une consultation
-session_start();
 require_once __DIR__ . '/includes/sécuritecode.php';
 include 'config/db.php';
 
-$id_consultation = isset($_GET['id_cons']) ? intval($_GET['id_cons']) : 0;
+// 1. On récupère l'ID de la consultation depuis l'URL
+$id_cons = isset($_GET['id_cons']) ? $_GET['id_cons'] : (isset($_GET['id']) ? $_GET['id'] : null);
 
-// Récupération des informations de la consultation et du patient
-// $sql = "SELECT c.*, p.nom, p.prenom FROM consultations c 
-//         JOIN patients p ON c.patient_id = p.id 
-//         WHERE c.id = ?";
-// $stmt = $pdo->prepare($sql);
-// $stmt->execute([$id_consultation]);
-// $cons = $stmt->fetch();
-
-// Assure-toi de bien sélectionner patient_id
-// // Cette requête marche TOUJOURS, même sans médicaments
-// $sql_cons = "SELECT c.*, p.nom, p.prenom 
-//              FROM consultations c 
-//              JOIN patients p ON c.patient_id = p.id 
-//              WHERE c.id = :id_cons";
-// $stmt = $pdo->prepare($sql_cons);
-// $stmt->execute([':id_cons' => $_GET['id_cons']]);
-// $consultation = $stmt->fetch();
-
-// // On cherche les médicaments associés à cette consultation
-// $sql_meds = "SELECT m.nom, df.prix_unitaire, df.quantite 
-//              FROM details_facture df
-//              JOIN medicaments m ON df.medicament_id = m.id
-//              WHERE df.consultation_id = :id_cons";
-// $stmt_meds = $pdo->prepare($sql_meds);
-// $stmt_meds->execute([':id_cons' => $_GET['id_cons']]);
-// $liste_medicaments = $stmt_meds->fetchAll();
-
-$sql = "SELECT c.id, c.patient_id, p.nom, p.prenom 
-        FROM consultations c 
-        JOIN patients p ON c.patient_id = p.id 
-        WHERE c.id = ?";
-$stmt = $pdo->prepare($sql);
-$stmt->execute([$_GET['id_cons']]);
-$cons = $stmt->fetch();
-
-// Prix (pour l'exemple on garde une valeur fixe)
-$prix_consultation = 5000; // Exemple : 5000 FCFA
-
-// Traitement du paiement
-if (isset($_POST['valider_paiement'])) {
-    $total = $_POST['total'];
-    $sql_facture = "INSERT INTO factures (patient_id, consultation_id, montant_total, statut) VALUES (?, ?, ?, 'Payée')";
-    $pdo->prepare($sql_facture)->execute([$cons['patient_id'], $id_consultation, $total]);
-    header("Location: listes_patients.php?msg=Payé");
-    exit;
+if (!$id_cons) {
+    die("Erreur : ID de consultation manquant.");
 }
+
+try {
+    // 2. Requête avec JOIN pour récupérer le NOM et le PRIX depuis la table medicaments
+    // On utilise 'nom' et 'prix' car ce sont les noms vus dans ton formulaire_consultation.php
+    $query = "SELECT 
+                df.quantite, 
+                m.nom_medicament, 
+                m.prix_unitaire 
+              FROM details_facture df
+              JOIN medicaments m ON df.medicament_id = m.id
+              WHERE df.consultation_id = ?";
+
+    $stmt = $pdo->prepare($query);
+    $stmt->execute([$id_cons]);
+    $lignes = $stmt->fetchAll();
+
+    // 3. Récupérer aussi les infos du patient pour l'entête
+    $stmt_p = $pdo->prepare("SELECT p.* FROM patients p 
+                             JOIN consultations c ON c.patient_id = p.id 
+                             WHERE c.id = ?");
+    $stmt_p->execute([$id_cons]);
+    $patient = $stmt_p->fetch();
+} catch (PDOException $e) {
+    // Si la requête JOIN échoue, on affiche l'erreur SQL précise
+    die("Erreur SQL détaillée : " . $e->getMessage());
+}
+
+include 'includes/header.php';
 ?>
 
-<?php include 'includes/header.php'; ?>
+<div class="container mt-5">
+    <div class="card">
+        <div class="card-header bg-primary text-white text-center">
+            <h3>FACTURE DE CONSULTATION</h3>
+        </div>
+        <div class="card-body">
+            <h5>Patient : <?= htmlspecialchars($patient['nom'] . ' ' . $patient['prenom']) ?></h5>
+            <hr>
+            <table class="table table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>Désignation (Médicament)</th>
+                        <th>Quantité</th>
+                        <th>Prix Unitaire</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php
+                    $frais_consultation = 5000; // Change le montant ici
+                    $total_general = $frais_consultation;
+                    ?>
+                    <tr>
+                        <td>Frais de consultation / Acte médical</td>
+                        <td class="text-center">1</td>
+                        <td class="text-end"><?= number_format($frais_consultation, 0, ',', ' ') ?> FCFA</td>
+                        <td class="text-end"><?= number_format($frais_consultation, 0, ',', ' ') ?> FCFA</td>
+                    </tr>
 
-<div class="container">
-    <!-- En-tête de la facture -->
-    <div class="row mt-3">
-        <div class="col-md-8">
-            <h3>Reçu de paiement</h3>
-            <p>Patient : <?= htmlspecialchars($cons['nom'] . ' ' . $cons['prenom']) ?></p>
-            <p>Date : <?= date('d/m/Y') ?></p>
+                    <?php foreach ($lignes as $l):
+                        $total_ligne = $l['quantite'] * $l['prix_unitaire'];
+                        $total_general += $total_ligne;
+                    ?>
+                        <tr>
+                            <td><?= htmlspecialchars($l['nom_medicament']) ?></td>
+                            <td class="text-center"><?= $l['quantite'] ?></td>
+                            <td class="text-end"><?= number_format($l['prix_unitaire'], 0, ',', ' ') ?> FCFA</td>
+                            <td class="text-end"><?= number_format($total_ligne, 0, ',', ' ') ?> FCFA</td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Prix total à payer</strong></td>
+                            <td></td>
+                            <td></td>
+                            <td class="text-end"><strong><?= number_format($total_ligne + $frais_consultation, 0, ',', ' ') ?> FCFA</strong></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer text-center">
+            <button onclick="window.print()" class="btn btn-success">Imprimer la facture</button>
+            <a href="listes_patients.php" class="btn btn-secondary">Retour</a>
         </div>
     </div>
-
-    <!-- Détails des lignes de facturation -->
-    <!-- <div class="row mt-3">
-        <div class="col-md-6">
-            <ul class="list-group">
-                <li class="list-group-item d-flex justify-content-between">Frais de consultation <span><?= number_format($prix_consultation, 0, ',', ' ') ?> FCFA</span></li>
-                <li class="list-group-item d-flex justify-content-between fw-bold">TOTAL À PAYER <span><?= number_format($prix_consultation, 0, ',', ' ') ?> FCFA</span></li>
-            </ul>
-        </div>
-    </div> -->
-
-    <!-- Formulaire de validation du paiement -->
-    <form action="valider_paiement.php" method="POST" class="p-4 border rounded bg-light">
-        <h4>Détails du règlement</h4>
-
-        <input type="hidden" name="patient_id" value="<?= $cons['patient_id'] ?>">
-        <input type="hidden" name="consultation_id" value="<?= $cons['id'] ?>">
-
-        <div class="mb-3">
-            <label>Frais de consultation : <strong>5000 FCFA</strong></label>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Ajouter un médicament vendu :</label>
-            <select name="medicament_id" class="form-select">
-                <option value="">-- Choisir le médicament --</option>
-                <?php
-                $liste = $pdo->query("SELECT * FROM medicaments WHERE quantite_stock > 0")->fetchAll();
-                foreach ($liste as $m): ?>
-                    <option value="<?= $m['id'] ?>">
-                        <?= $m['nom_medicament'] ?> (<?= $m['prix_unitaire'] ?> F | Stock: <?= $m['quantite_stock'] ?>)
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Quantité :</label>
-            <input type="number" name="quantite" value="1" min="0" class="form-control">
-        </div>
-
-        <!-- <h1>Facture N° <?= $consultation['id'] ?></h1>
-        <p>Patient : <?= $consultation['nom'] ?></p>
-
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Désignation</th>
-                    <th>Prix</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Frais de consultation</td>
-                    <td>5000 FCFA</td>
-                </tr>
-
-                <?php foreach ($liste_medicaments as $m): ?>
-                    <tr>
-                        <td><?= $m['nom'] ?></td>
-                        <td><?= $m['prix_unitaire'] ?> FCFA</td>
-                    </tr>
-                <?php endforeach; ?>
-            </tbody> -->
-        </table>
-
-        <button type="submit" name="valider_facture" class="btn btn-primary w-100">
-            Encaisser et mettre à jour le stock
-        </button>
-    </form>
 </div>
 
 <?php include 'includes/footer.php'; ?>

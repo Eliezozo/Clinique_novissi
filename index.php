@@ -9,8 +9,8 @@ include "config/db.php";
 
 $countP = $pdo->query("SELECT COUNT(*) FROM patients")->fetchColumn();
 $countC = $pdo->query("SELECT COUNT(*) FROM consultations WHERE DATE(date_consultation) = CURDATE()")->fetchColumn();
-$revenu_jour = $pdo->query("SELECT SUM(montant_total) FROM factures WHERE DATE(date_facture) = CURDATE()")->fetchColumn();
-$revenu_jour = $revenu_jour ? $revenu_jour : 0;
+// $revenu_jour = $pdo->query("SELECT SUM(montant_total) FROM factures WHERE DATE(date_facture) = CURDATE()")->fetchColumn();
+// $revenu_jour = $revenu_jour ? $revenu_jour : 0;
 ?>
 
 <?php include 'includes/header.php'; ?>
@@ -40,7 +40,7 @@ $revenu_jour = $revenu_jour ? $revenu_jour : 0;
                     </div>
                 </div>
             </div>
-            <div class="col-md-4">
+            <!-- <div class="col-md-4">
                 <div class="card shadow-sm">
                     <div class="card-body text-center">
                         <h6 class="card-subtitle mb-2 text-muted">Revenus du jour</h6>
@@ -48,7 +48,7 @@ $revenu_jour = $revenu_jour ? $revenu_jour : 0;
                         <a href="journal_caisse.php" class="small"><i class="fa-solid fa-money-bill-wave me-2"></i>Voir le détail</a>
                     </div>
                 </div>
-            </div>
+            </div> -->
         </div>
 
         <div class="row mt-4">

@@ -37,6 +37,7 @@ $rdvs = $pdo->query($sql)->fetchAll();
                 </tr>
             </thead>
             <tbody>
+            <tbody>
                 <?php foreach ($rdvs as $r): ?>
                     <tr>
                         <td><?= htmlspecialchars($r['date_rdv']) ?> à <?= htmlspecialchars($r['heure_rdv']) ?></td>
@@ -45,7 +46,7 @@ $rdvs = $pdo->query($sql)->fetchAll();
                         <td><strong class="text-warning"><?= htmlspecialchars($r['statut']) ?></strong></td>
                         <td>
                             <a href="formulaire_consultation.php?patient_id=<?= $r['patient_id'] ?>&rdv_id=<?= $r['rdv_id'] ?>" class="btn btn-success">
-                                consulter
+                                <i class="fa-solid fa-stethoscope me-1"></i> Consulter
                             </a>
                         </td>
                         <td>
@@ -57,6 +58,7 @@ $rdvs = $pdo->query($sql)->fetchAll();
                         </td>
                     </tr>
                 <?php endforeach; ?>
+            </tbody>
             </tbody>
         </table>
     </div>
