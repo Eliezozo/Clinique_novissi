@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : 127.0.0.1
--- Généré le : mar. 30 déc. 2025 à 12:33
+-- Généré le : mar. 30 déc. 2025 à 16:31
 -- Version du serveur : 10.4.32-MariaDB
 -- Version de PHP : 8.4.7
 
@@ -37,15 +37,6 @@ CREATE TABLE `consultations` (
   `ordonnance` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Déchargement des données de la table `consultations`
---
-
-INSERT INTO `consultations` (`id`, `patient_id`, `date_consultation`, `poids`, `tension`, `diagnostic`, `ordonnance`) VALUES
-(37, 15, '2025-12-29 20:44:15', 32, '52', 'efbgh', 'ebgnhythrgfegrn,'),
-(38, 15, '2025-12-29 23:22:35', 32, '52', 'dcv dvdv', 'sdfbgdv'),
-(39, 16, '2025-12-30 10:00:28', 32, '52', 'hgj', 'jhbvbzn,s');
-
 -- --------------------------------------------------------
 
 --
@@ -54,6 +45,7 @@ INSERT INTO `consultations` (`id`, `patient_id`, `date_consultation`, `poids`, `
 
 CREATE TABLE `details_facture` (
   `id` int(11) NOT NULL,
+  `consultation_id` int(11) NOT NULL,
   `facture_id` int(11) NOT NULL,
   `medicament_id` int(11) NOT NULL,
   `quantite` int(11) NOT NULL
@@ -88,6 +80,13 @@ CREATE TABLE `medicaments` (
   `prix_unitaire` decimal(10,2) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Déchargement des données de la table `medicaments`
+--
+
+INSERT INTO `medicaments` (`id`, `nom_medicament`, `description`, `quantite_stock`, `prix_unitaire`) VALUES
+(4, 'Paracétamol', NULL, 3, 100.00);
+
 -- --------------------------------------------------------
 
 --
@@ -106,15 +105,6 @@ CREATE TABLE `patients` (
   `date_creation` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Déchargement des données de la table `patients`
---
-
-INSERT INTO `patients` (`id`, `nom`, `prenom`, `date_naissance`, `sexe`, `groupe_sanguin`, `telephone`, `adresse`, `date_creation`) VALUES
-(15, 'LAWSON', 'Jean-luc', '1995-06-15', 'M', 'O+', '90969822', 'Paris-france', '2025-12-29 20:43:52'),
-(16, 'Elie', 'SOSSOU', '2025-12-12', 'F', 'B+', '92878037', 'Lomé-Togo', '2025-12-30 09:59:44'),
-(17, 'SOSSOU', 'Daniel', '2009-12-03', 'M', 'O+', '91787502', 'Lomé-Nukafu', '2025-12-30 12:05:40');
-
 -- --------------------------------------------------------
 
 --
@@ -129,13 +119,6 @@ CREATE TABLE `rendez_vous` (
   `motif` varchar(255) DEFAULT NULL,
   `statut` enum('En attente','Confirmé','Annulé','Effectué') DEFAULT 'En attente'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Déchargement des données de la table `rendez_vous`
---
-
-INSERT INTO `rendez_vous` (`id`, `patient_id`, `date_rdv`, `heure_rdv`, `motif`, `statut`) VALUES
-(4, 16, '2025-12-20', '14:00:00', 'Fièvre', 'Effectué');
 
 -- --------------------------------------------------------
 
@@ -177,7 +160,8 @@ ALTER TABLE `consultations`
 ALTER TABLE `details_facture`
   ADD PRIMARY KEY (`id`),
   ADD KEY `medicament_id` (`medicament_id`),
-  ADD KEY `details_facture_ibfk_1` (`facture_id`);
+  ADD KEY `details_facture_ibfk_1` (`facture_id`),
+  ADD KEY `fk_details_consultation` (`consultation_id`);
 
 --
 -- Index pour la table `factures`
@@ -222,25 +206,25 @@ ALTER TABLE `utilisateurs`
 -- AUTO_INCREMENT pour la table `consultations`
 --
 ALTER TABLE `consultations`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=40;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=66;
 
 --
 -- AUTO_INCREMENT pour la table `details_facture`
 --
 ALTER TABLE `details_facture`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT pour la table `factures`
 --
 ALTER TABLE `factures`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
 
 --
 -- AUTO_INCREMENT pour la table `medicaments`
 --
 ALTER TABLE `medicaments`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT pour la table `patients`
@@ -252,7 +236,7 @@ ALTER TABLE `patients`
 -- AUTO_INCREMENT pour la table `rendez_vous`
 --
 ALTER TABLE `rendez_vous`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT pour la table `utilisateurs`
@@ -275,7 +259,8 @@ ALTER TABLE `consultations`
 --
 ALTER TABLE `details_facture`
   ADD CONSTRAINT `details_facture_ibfk_1` FOREIGN KEY (`facture_id`) REFERENCES `factures` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `details_facture_ibfk_2` FOREIGN KEY (`medicament_id`) REFERENCES `medicaments` (`id`);
+  ADD CONSTRAINT `details_facture_ibfk_2` FOREIGN KEY (`medicament_id`) REFERENCES `medicaments` (`id`),
+  ADD CONSTRAINT `fk_details_consultation` FOREIGN KEY (`consultation_id`) REFERENCES `consultations` (`id`) ON DELETE CASCADE;
 
 --
 -- Contraintes pour la table `factures`
