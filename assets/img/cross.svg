@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="crossTitle">
+  <title id="crossTitle">Logo clinique - croix médicale</title>
+  <!-- background removed (transparent) -->
+  <rect width="120" height="120" rx="16" fill="none" />
+  <!-- Centered medical cross: vertical and horizontal bars share the same center -->
+  <g fill="#16a34a">
+    <!-- vertical bar: centered at x=60 -->
+    <rect x="49" y="24" width="22" height="72" rx="11" />
+    <!-- horizontal bar: centered at y=60 -->
+    <rect x="24" y="49" width="72" height="22" rx="11" />
+  </g>
+</svg>

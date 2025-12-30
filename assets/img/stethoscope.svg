@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="g-syr" x1="0" x2="1">
+      <stop offset="0" stop-color="#cfeee4" />
+      <stop offset="1" stop-color="#9ee0c4" />
+    </linearGradient>
+  </defs>
+  <!-- syringe body -->
+  <g transform="rotate(-18 100 100)">
+    <rect x="28" y="88" width="120" height="20" rx="4" fill="#e6e6e6" />
+    <rect x="34" y="82" width="110" height="8" rx="3" fill="url(#g-syr)" />
+    <!-- needle -->
+    <rect x="150" y="94" width="36" height="4" fill="#bfc7cb" />
+    <polygon points="186,92 198,96 186,100" fill="#bfc7cb" />
+    <!-- plunger -->
+    <rect x="18" y="92" width="10" height="12" rx="2" fill="#9ee0c4" />
+  </g>
+</svg>
